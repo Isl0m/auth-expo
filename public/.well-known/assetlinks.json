@@ -1,0 +1,13 @@
+[
+  {
+    "relation": ["delegate_permission/common.handle_all_urls"],
+    "target": {
+      "namespace": "android_app",
+      "package_name": "com.islom.authexpo",
+      "sha256_cert_fingerprints": [
+        "FA:C6:17:45:DC:09:03:78:6F:B9:ED:E6:2A:96:2B:39:9F:73:48:F0:BB:6F:89:9B:83:32:66:75:91:03:3B:9C",
+        "0E:18:70:07:D8:24:6A:C9:68:B5:9A:BD:FA:19:BA:30:51:DD:AD:32:D7:E2:9B:0D:E0:23:72:65:60:8C:CE:70"
+      ]
+    }
+  }
+]

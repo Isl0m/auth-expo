@@ -1,0 +1,55 @@
+{
+  "project_info": {
+    "project_number": "226375472418",
+    "project_id": "auth-react-native-400c8",
+    "storage_bucket": "auth-react-native-400c8.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:226375472418:android:8490cb8ec2d4d2e0f1417b",
+        "android_client_info": {
+          "package_name": "com.islom.authexpo"
+        }
+      },
+      "oauth_client": [
+        {
+          "client_id": "226375472418-bb7qsb4ekhj5ta18nuctd5tt9eue0pjn.apps.googleusercontent.com",
+          "client_type": 1,
+          "android_info": {
+            "package_name": "com.islom.authexpo",
+            "certificate_hash": "7a43e18e63b2d2a5f2b8e07cdfa50b56dc6e0aa5"
+          }
+        },
+        {
+          "client_id": "226375472418-fa28ma0gevv93hulfn3odabmo7u3hm65.apps.googleusercontent.com",
+          "client_type": 1,
+          "android_info": {
+            "package_name": "com.islom.authexpo",
+            "certificate_hash": "5e8f16062ea3cd2c4a0d547876baa6f38cabf625"
+          }
+        },
+        {
+          "client_id": "226375472418-at0kl5epr504f28q81jabhqe5088lski.apps.googleusercontent.com",
+          "client_type": 3
+        }
+      ],
+      "api_key": [
+        {
+          "current_key": "AIzaSyA_RCcGj_lx5Zvj_7b1dszR5BBJjf-IY3o"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": [
+            {
+              "client_id": "226375472418-at0kl5epr504f28q81jabhqe5088lski.apps.googleusercontent.com",
+              "client_type": 3
+            }
+          ]
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}
