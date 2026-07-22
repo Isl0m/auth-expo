@@ -5,6 +5,7 @@ import { sql } from "drizzle-orm";
 import { syncCatalog } from "../src/feed/catalog.ts";
 import { db, pool, runMigrations } from "../src/db/index.ts";
 import { loadFeed, recordClick, resetFeed } from "../src/feed/feed.service.ts";
+import { EXPLORE_SLOTS, PAGE_SIZE } from "../src/feed/recommender.ts";
 import { clicks, feedItems, users } from "../src/db/schema.ts";
 
 const UID = "test:feed";
@@ -22,15 +23,19 @@ async function main() {
   await db.delete(users).where(sql`uid = ${UID}`);
   await db.insert(users).values({ uid: UID });
 
-  const first = await loadFeed(UID, 0, 10);
-  assert.equal(first.items.length, 10, "first page should be full");
+  const first = await loadFeed(UID, 0, PAGE_SIZE);
+  assert.equal(first.items.length, PAGE_SIZE, "first page should be full");
   assert.ok(first.hasMore);
   console.log(
     "page 1 (seed):",
     first.items.map((i) => `${i.id}:${i.category}`).join(", "),
   );
   const distinctCategories = new Set(first.items.map((i) => i.category)).size;
-  assert.equal(distinctCategories, 10, "cold start should span 10 categories");
+  assert.equal(
+    distinctCategories,
+    PAGE_SIZE,
+    `cold start should span ${PAGE_SIZE} categories`,
+  );
 
   const target = first.items.find((i) => i.category === "smartphones")
     ?? first.items[0];
@@ -38,8 +43,8 @@ async function main() {
   await recordClick(UID, target.id);
   console.log(`clicked product ${target.id} (${target.category}) twice`);
 
-  const second = await loadFeed(UID, first.nextCursor, 10);
-  assert.equal(second.items.length, 10, "second page should be full");
+  const second = await loadFeed(UID, first.nextCursor, PAGE_SIZE);
+  assert.equal(second.items.length, PAGE_SIZE, "second page should be full");
   console.log(
     "page 2 (reco):",
     second.items.map((i) => `${i.id}:${i.category}:${i.reason}`).join(", "),
@@ -77,11 +82,11 @@ async function main() {
 
   assert.equal(
     second.items.filter((i) => i.reason === "explore").length,
-    2,
-    "expected 2 exploration slots",
+    EXPLORE_SLOTS,
+    `expected ${EXPLORE_SLOTS} exploration slots`,
   );
 
-  const firstAgain = await loadFeed(UID, 0, 10);
+  const firstAgain = await loadFeed(UID, 0, PAGE_SIZE);
   assert.deepEqual(
     firstAgain.items.map((i) => i.id),
     first.items.map((i) => i.id),
@@ -94,10 +99,10 @@ async function main() {
   console.log("no duplicates across pages ✓");
 
   let cursor = second.nextCursor;
-  let total = 20;
+  let total = PAGE_SIZE * 2;
   let guard = 0;
   for (;;) {
-    const page = await loadFeed(UID, cursor, 10);
+    const page = await loadFeed(UID, cursor, PAGE_SIZE);
     if (page.items.length === 0) break;
     total += page.items.length;
     cursor = page.nextCursor;
@@ -116,8 +121,8 @@ async function main() {
     .from(clicks)
     .where(sql`uid = ${UID}`);
   assert.equal(remaining, 2, "reset must keep the click log");
-  const afterReset = await loadFeed(UID, 0, 10);
-  assert.equal(afterReset.items.length, 10);
+  const afterReset = await loadFeed(UID, 0, PAGE_SIZE);
+  assert.equal(afterReset.items.length, PAGE_SIZE);
   assert.ok(
     afterReset.items.every((i) => i.reason !== "seed"),
     "after a reset the profile already exists, so no seed page",
