@@ -12,7 +12,10 @@ const sessions = new Map<string, Session>(); // code -> { status, token, expires
 const chatToCode = new Map<number, string>(); // Telegram chat id -> session code
 
 export function createSession(): string {
-  const code = randomBytes(8).toString("hex");
+  // 128 bits. The code is all that guards handing a Firebase custom token to
+  // an unauthenticated caller, and 32 hex chars still fits Telegram's 64-char
+  // deep-link start payload.
+  const code = randomBytes(16).toString("hex");
   sessions.set(code, {
     status: "pending",
     token: null,
