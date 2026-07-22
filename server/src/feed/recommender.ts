@@ -43,19 +43,22 @@ export function diversify<T extends Candidate>(picks: T[]): T[] {
   let previous: string | null = null;
 
   while (out.length < picks.length) {
-    const round = shuffle([...groups.values()].filter((g) => g.length > 0));
-    if (round.length === 0) break;
+    const remaining = [...groups.entries()].filter(([, g]) => g.length > 0);
+    if (remaining.length === 0) break;
 
-    if (round.length > 1 && round[0][0].category === previous) {
-      [round[0], round[1]] = [round[1], round[0]];
-    }
+    // Always take from the largest group that isn't the one just emitted.
+    // Draining the biggest first is what keeps a dominant category from being
+    // stranded at the end with nothing left to separate it from itself; the
+    // shuffle only breaks ties, so equal-sized categories still vary per page.
+    const eligible = shuffle(remaining.filter(([c]) => c !== previous));
+    const [category, group] =
+      eligible.reduce<[string, T[]] | null>(
+        (best, entry) => (best === null || entry[1].length > best[1].length ? entry : best),
+        null,
+      ) ?? remaining[0];
 
-    for (const group of round) {
-      const next = group.shift();
-      if (!next) continue;
-      out.push(next);
-      previous = next.category;
-    }
+    out.push(group.shift() as T);
+    previous = category;
   }
 
   return out;
