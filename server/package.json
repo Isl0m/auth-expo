@@ -5,6 +5,7 @@
   "main": "src/index.ts",
   "scripts": {
     "start": "node --env-file=.env src/index.ts",
+    "dev": "node --watch --env-file=.env src/index.ts",
     "db:generate": "drizzle-kit generate",
     "db:push": "node --env-file=.env ./node_modules/drizzle-kit/bin.cjs push",
     "db:studio": "node --env-file=.env ./node_modules/drizzle-kit/bin.cjs studio",
