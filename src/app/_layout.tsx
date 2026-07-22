@@ -43,6 +43,7 @@ export default function RootLayout() {
         <Stack.Screen name="index" options={{ headerShown: false }} />
         <Stack.Screen name="telegram" options={{ title: "Telegram login" }} />
         <Stack.Screen name="home" options={{ headerShown: false }} />
+        <Stack.Screen name="product/[id]" options={{ title: "Product" }} />
       </Stack>
       <StatusBar style="auto" />
     </ThemeProvider>

@@ -1,16 +1,41 @@
-import { Image } from "expo-image";
 import { router } from "expo-router";
-import { Pressable, StyleSheet, Text, View } from "react-native";
+import {
+  ActivityIndicator,
+  FlatList,
+  RefreshControl,
+  StyleSheet,
+  Text,
+  View,
+} from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 
-import { Radius, Spacing } from "@/constants/theme";
+import { FeedHeader } from "@/components/feed-header";
+import { ProductCard } from "@/components/product-card";
+import { Spacing } from "@/constants/theme";
+import { useFeed } from "@/hooks/use-feed";
 import { useTheme } from "@/hooks/use-theme";
+import type { FeedItem } from "@/lib/api";
 import { signOut } from "@/lib/auth";
 import { auth } from "@/lib/firebase";
 
 export default function HomeScreen() {
   const colors = useTheme();
   const user = auth.currentUser;
+  const {
+    items,
+    error,
+    loading,
+    refreshing,
+    hasMore,
+    loadMore,
+    refresh,
+    recordClick,
+  } = useFeed();
+
+  const openProduct = (product: FeedItem) => {
+    recordClick(product.id);
+    router.push({ pathname: "/product/[id]", params: { id: product.id } });
+  };
 
   const handleSignOut = async () => {
     await signOut();
@@ -18,40 +43,63 @@ export default function HomeScreen() {
   };
 
   return (
-    <SafeAreaView style={[styles.safe, { backgroundColor: colors.background }]}>
-      <View style={styles.container}>
-        {user?.photoURL ? (
-          <Image source={{ uri: user.photoURL }} style={styles.avatar} />
-        ) : (
-          <Text style={styles.emoji}>🎉</Text>
-        )}
-        <Text style={[styles.title, { color: colors.text }]}>
-          {user?.displayName ?? "You’re signed in"}
-        </Text>
-        <Text style={[styles.subtitle, { color: colors.textSecondary }]}>
-          {user
-            ? `${user.email ?? user.phoneNumber ?? "no email"} · via ${
-                user.providerData[0]?.providerId ??
-                (user.uid.startsWith("tg:") ? "telegram" : "unknown")
-              }`
-            : "This is where your app starts."}
-        </Text>
-        <Pressable
-          onPress={handleSignOut}
-          style={({ pressed }) => [
-            styles.button,
-            {
-              borderColor: colors.border,
-              backgroundColor: colors.surface,
-              opacity: pressed ? 0.7 : 1,
-            },
-          ]}
-        >
-          <Text style={[styles.buttonLabel, { color: colors.text }]}>
-            Sign out
-          </Text>
-        </Pressable>
-      </View>
+    <SafeAreaView
+      style={[styles.safe, { backgroundColor: colors.background }]}
+      edges={["top", "left", "right"]}
+    >
+      <FeedHeader
+        displayName={user?.displayName ?? null}
+        email={user?.email ?? user?.phoneNumber ?? null}
+        photoURL={user?.photoURL ?? null}
+        onSignOut={handleSignOut}
+      />
+
+      {loading && items.length === 0 ? (
+        <View style={styles.centered}>
+          <ActivityIndicator color={colors.primary} />
+        </View>
+      ) : (
+        <FlatList
+          data={items}
+          numColumns={2}
+          keyExtractor={(item) => String(item.id)}
+          contentContainerStyle={styles.list}
+          columnWrapperStyle={styles.row}
+          renderItem={({ item }) => (
+            <ProductCard product={item} onPress={() => openProduct(item)} />
+          )}
+          onEndReached={loadMore}
+          onEndReachedThreshold={0.6}
+          initialNumToRender={10}
+          refreshControl={
+            <RefreshControl
+              refreshing={refreshing}
+              onRefresh={refresh}
+              tintColor={colors.primary}
+            />
+          }
+          ListHeaderComponent={
+            error ? (
+              <Text style={[styles.error, { color: colors.error }]}>
+                {error}
+              </Text>
+            ) : null
+          }
+          ListFooterComponent={
+            <View style={styles.footer}>
+              {hasMore ? (
+                <ActivityIndicator color={colors.primary} />
+              ) : (
+                <Text
+                  style={[styles.footerText, { color: colors.textSecondary }]}
+                >
+                  You&apos;ve seen everything. Pull down to start over.
+                </Text>
+              )}
+            </View>
+          }
+        />
+      )}
     </SafeAreaView>
   );
 }
@@ -60,39 +108,28 @@ const styles = StyleSheet.create({
   safe: {
     flex: 1,
   },
-  container: {
+  centered: {
     flex: 1,
     alignItems: "center",
     justifyContent: "center",
-    padding: Spacing.lg,
   },
-  emoji: {
-    fontSize: 48,
+  list: {
+    padding: Spacing.md,
+    gap: Spacing.md,
+  },
+  row: {
+    gap: Spacing.md,
+  },
+  error: {
+    fontSize: 14,
     marginBottom: Spacing.md,
+    textAlign: "center",
   },
-  avatar: {
-    width: 80,
-    height: 80,
-    borderRadius: 40,
-    marginBottom: Spacing.md,
+  footer: {
+    paddingVertical: Spacing.lg,
+    alignItems: "center",
   },
-  title: {
-    fontSize: 26,
-    fontWeight: "700",
-  },
-  subtitle: {
-    fontSize: 15,
-    marginTop: Spacing.xs,
-    marginBottom: Spacing.xl,
-  },
-  button: {
-    borderWidth: 1,
-    borderRadius: Radius.md,
-    paddingVertical: 12,
-    paddingHorizontal: Spacing.xl,
-  },
-  buttonLabel: {
-    fontSize: 16,
-    fontWeight: "600",
+  footerText: {
+    fontSize: 14,
   },
 });
