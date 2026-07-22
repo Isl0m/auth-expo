@@ -5,7 +5,6 @@ import { db } from "../db/index.ts";
 import { products } from "../db/schema.ts";
 import { asyncRoute } from "../middleware/async-route.ts";
 import { requireUser, type AuthedRequest } from "../middleware/require-user.ts";
-import { syncCatalog } from "./catalog.ts";
 import {
   PAGE_SIZE,
   getProfile,
@@ -91,12 +90,5 @@ feedRouter.get(
     }
 
     res.json(product);
-  }),
-);
-
-feedRouter.post(
-  "/catalog/sync",
-  asyncRoute(async (_req, res) => {
-    res.json({ synced: await syncCatalog() });
   }),
 );
