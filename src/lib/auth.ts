@@ -117,7 +117,7 @@ export async function waitForTelegramLogin(sessionCode: string): Promise<void> {
       await signInWithCustomToken(auth, data.token);
       return;
     }
-    await delay(2000);
+    await delay(1000);
   }
   throw new Error("Timed out waiting for Telegram. Try again.");
 }
