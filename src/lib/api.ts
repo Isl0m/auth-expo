@@ -50,14 +50,16 @@ async function request<T>(path: string, init?: RequestInit): Promise<T> {
   });
 
   if (!res.ok) {
-    const body = (await res.json().catch(() => null)) as { error?: string } | null;
+    const body = (await res.json().catch(() => null)) as {
+      error?: string;
+    } | null;
     throw new Error(body?.error ?? `Request failed (${res.status}).`);
   }
 
   return (await res.json()) as T;
 }
 
-export function fetchFeed(cursor: number, limit = 10): Promise<FeedPage> {
+export function fetchFeed(cursor: number, limit = 12): Promise<FeedPage> {
   return request<FeedPage>(`/feed?cursor=${cursor}&limit=${limit}`);
 }
 

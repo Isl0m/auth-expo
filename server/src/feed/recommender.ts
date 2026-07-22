@@ -2,8 +2,8 @@ import { sql } from "drizzle-orm";
 
 import type { Queryable } from "../db/index.ts";
 
-export const PAGE_SIZE = 10;
-export const EXPLORE_SLOTS = 2;
+export const PAGE_SIZE = 12;
+export const EXPLORE_SLOTS = 4;
 const MAX_PER_CATEGORY = 3;
 const HALF_LIFE_SECONDS = 3 * 24 * 60 * 60;
 const PROFILE_WINDOW = 100;
@@ -11,8 +11,8 @@ const PROFILE_WINDOW = 100;
 const W_CATEGORY = 3.0;
 const W_TAGS = 2.0;
 const W_BRAND = 1.5;
-const W_RATING = 0.2;
-const W_PRICE = 0.3;
+const W_RATING = 0.3;
+const W_PRICE = 0.2;
 
 const num = (n: number) => sql.raw(String(n));
 
